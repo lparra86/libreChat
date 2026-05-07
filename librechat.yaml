@@ -8,8 +8,13 @@ endpoints:
       apiKey: "ollama"
       baseURL: "http://ollama:11434/v1"
       models:
-        default: ["llama3"]
+        default:
+          - "mistral:latest"
         fetch: true
+      titleConvo: true
+      titleModel: "mistral:latest"
+      modelDisplayLabel: "Mistral Local"
 
 interface:
-  customWelcome: "EnergIA - Inteligencia para la gestión pública"
+  customWelcome: "IA al servicio de tu empresa"
+  defaultLocale: "es"

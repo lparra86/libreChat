@@ -1,13 +1,11 @@
-version: "3.9"
-
 services:
   librechat:
     image: ghcr.io/danny-avila/librechat:latest
     container_name: energIA-chat
     ports:
-      - "3080:3080"
+      - "${LIBRECHAT_PORT:-3080}:3080"
     env_file:
-      - .env
+      - ./env/librechat.env
     volumes:
       - ./librechat.yaml:/app/librechat.yaml
     depends_on:
@@ -23,25 +21,36 @@ services:
     restart: unless-stopped
 
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama
     container_name: energIA-ollama
     ports:
-      - "11434:11434"
+      - "${OLLAMA_PORT:-11434}:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0
     volumes:
       - ollama_data:/root/.ollama
     restart: unless-stopped
+
+  ollama-init:
+    image: ollama/ollama
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: >
+      /bin/sh -c "
+      sleep 8;
+      ollama pull mistral:latest;
+      "
+    restart: "no"
 
   n8n:
     image: n8nio/n8n:latest
     container_name: energIA-n8n
     ports:
-      - "5678:5678"
-    environment:
-      - N8N_BASIC_AUTH_ACTIVE=true
-      - N8N_BASIC_AUTH_USER=admin
-      - N8N_BASIC_AUTH_PASSWORD=admin123
-      - N8N_HOST=localhost
-      - N8N_PORT=5678
+      - "${N8N_PORT:-5678}:5678"
+    env_file:
+      - ./env/n8n.env
     volumes:
       - n8n_data:/home/node/.n8n
     restart: unless-stopped
@@ -50,7 +59,9 @@ services:
     image: webdevops/php-apache:8.2
     container_name: energIA-laravel
     ports:
-      - "8080:80"
+      - "${LARAVEL_PORT:-8088}:80"
+    env_file:
+      - ./env/laravel.env
     volumes:
       - ./laravel:/app
     restart: unless-stopped
