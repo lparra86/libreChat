@@ -1,0 +1,15 @@
+version: 1.0.0
+
+cache: true
+
+endpoints:
+  custom:
+    - name: "Ollama"
+      apiKey: "ollama"
+      baseURL: "http://ollama:11434/v1"
+      models:
+        default: ["llama3"]
+        fetch: true
+
+interface:
+  customWelcome: "EnergIA - Inteligencia para la gestión pública"

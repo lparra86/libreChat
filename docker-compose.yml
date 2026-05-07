@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  librechat:
+    image: ghcr.io/danny-avila/librechat:latest
+    container_name: energIA-chat
+    ports:
+      - "3080:3080"
+    env_file:
+      - .env
+    volumes:
+      - ./librechat.yaml:/app/librechat.yaml
+    depends_on:
+      - mongodb
+      - ollama
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:6
+    container_name: energIA-mongo
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: energIA-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: energIA-n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=admin123
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+
+  laravel:
+    image: webdevops/php-apache:8.2
+    container_name: energIA-laravel
+    ports:
+      - "8080:80"
+    volumes:
+      - ./laravel:/app
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+  ollama_data:
+  n8n_data:
